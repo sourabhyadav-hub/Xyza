@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>For You Vanii</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000000;
+    font-family: "Courier New", Consolas, ui-monospace, Menlo, monospace;
+    color: #f4eef2;
+    touch-action: none;
+  }
+
+  /* Dark Romantic Lock Screen */
+  #lock-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at center, #1b0510 0%, #050205 70%, #000000 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+
+  #lock-screen.unlocked {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .lock-card {
+    width: 100%;
+    max-width: 310px;
+    padding: 28px 22px;
+    border-radius: 18px;
+    background: rgba(18, 8, 14, 0.85);
+    border: 1px solid rgba(255, 118, 179, 0.25);
+    box-shadow: 0 0 36px rgba(255, 62, 134, 0.14);
+    text-align: center;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .lock-title {
+    font-family: "Dancing Script", "Playfair Display", Georgia, cursive;
+    font-size: 30px;
+    color: #ffe2f3;
+    margin-bottom: 6px;
+  }
+
+  .lock-sub {
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+    color: rgba(255, 226, 243, 0.72);
+    margin-bottom: 18px;
+  }
+
+  #lock-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 118, 179, 0.35);
+    background: rgba(0, 0, 0, 0.55);
+    color: #ffffff;
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+    text-align: center;
+    letter-spacing: 0.12em;
+    outline: none;
+    margin-bottom: 12px;
+  }
+
+  #lock-input:focus {
+    border-color: #ff5c94;
+    box-shadow: 0 0 12px rgba(255, 62, 134, 0.35);
+  }
+
+  #lock-btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ff3e86, #b81054);
+    color: #fff;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(255, 62, 134, 0.35);
+  }
+
+  #lock-error {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #ff8fb3;
+    min-height: 16px;
+  }
+
+  @keyframes shakeCard {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+
+  .shake {
+    animation: shakeCard 0.28s ease;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #000000;
+  }
+
+  .overlay-text {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92%;
+    max-width: 520px;
+    text-align: center;
+    pointer-events: none;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 12px rgba(255, 118, 179, 0.35), 0 0 24px rgba(0, 0, 0, 0.95);
+    z-index: 10;
+    white-space: pre-wrap;
+  }
+
+  #opening-text {
+    top: max(8.5%, env(safe-area-inset-top, 24px) + 32px);
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(16px, 4.4vw, 22px);
+    letter-spacing: 0.02em;
+    color: rgba(255, 242, 248, 0.94);
+    min-height: 1.5em;
+  }
+
+  #closing-text {
+    bottom: max(12%, env(safe-area-inset-bottom, 20px) + 48px);
+    font-family: "Dancing Script", "Playfair Display", Georgia, cursive;
+    font-weight: 700;
+    font-size: clamp(27px, 7.2vw, 38px);
+    letter-spacing: 0;
+    color: rgba(255, 245, 250, 0.97);
+    min-height: 1.4em;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    vertical-align: -0.18em;
+    margin-left: 2px;
+    background: rgba(255, 232, 244, 0.85);
+    animation: blink 0.85s steps(1) infinite;
+  }
+
+  .heart {
+    display: inline-block;
+    margin-left: 8px;
+    font-family: Georgia, serif;
+    font-size: 0.68em;
+    vertical-align: 0.1em;
+    animation: pulseHeart 1.8s ease-in-out infinite;
+    text-shadow: 0 0 12px currentColor;
+  }
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  @keyframes pulseHeart {
+    0%, 100% { transform: scale(1); opacity: 0.88; }
+    50% { transform: scale(1.22); opacity: 1; }
+  }
+
+  #controls {
+    position: fixed;
+    bottom: max(18px, env(safe-area-inset-bottom, 12px) + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(18, 12, 16, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 20;
+    opacity: 0.48;
+    transition: opacity 0.3s ease;
+  }
+
+  #controls:hover, #controls:active {
+    opacity: 0.96;
+  }
+
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .swatch.active {
+    transform: scale(1.22);
+    border-color: #ffffff;
+  }
+
+  #swatch-pink { background: radial-gradient(circle at 35% 35%, #ffe0f2, #ff3e86 70%, #7c0038); }
+  #swatch-red { background: radial-gradient(circle at 35% 35%, #ffb2be, #ee3454 68%, #4c0412); }
+  #swatch-white { background: radial-gradient(circle at 35% 35%, #ffffff, #dcdce8 70%, #8a8698); }
+
+  #replay-btn {
+    background: none;
+    border: none;
+    color: rgba(245, 240, 244, 0.85);
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    padding: 2px 4px 2px 8px;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+  }
+</style>
+</head>
+<body>
+
+<div id="lock-screen">
+  <div class="lock-card" id="lock-card">
+    <div class="lock-title">Just for you</div>
+    <div class="lock-sub">Enter the secret code to open</div>
+    <input type="password" id="lock-input" placeholder="••••" autocomplete="off" />
+    <button id="lock-btn">Unlock &#9829;</button>
+    <div id="lock-error"></div>
+  </div>
+</div>
+
+<canvas id="stage"></canvas>
+<div id="opening-text" class="overlay-text"></div>
+<div id="closing-text" class="overlay-text"></div>
+
+<div id="controls" aria-label="Controls">
+  <button class="swatch active" id="swatch-pink" data-theme="pink" title="Pink"></button>
+  <button class="swatch" id="swatch-red" data-theme="red" title="Red"></button>
+  <button class="swatch" id="swatch-white" data-theme="white" title="White"></button>
+  <button id="replay-btn" title="Replay">↻ replay</button>
+</div>
+
+<script>
+(() => {
+  // ============================================
+  // Easy Config (Yahan se password, text & theme badlein)
+  // ============================================
+  const SECRET_CODE = "ayushi123"; // <-- apna password yahan rakhein
+
+  const CONFIG = {
+    recipientName: "For you Ayushii😝",
+    openingText: "Real flowers die. These don't.",
+    closingText: "Love You soo Much😝💋.",
+    accentTheme: "pink" // "pink", "red", "white"
+  };
+
+  // Exact palettes
+  const THEMES = {
+    pink: {
+      shadow: [124, 0, 56],
+      petalBg: [162, 12, 68],
+      core: [255, 62, 134],
+      mid: [255, 118, 179],
+      outer: [255, 226, 243],
+      aura: [255, 42, 112],
+      wrapHi: [206, 210, 218],
+      wrapLo: [76, 80, 90],
+      heart: "#ff5c94"
+    },
+    red: {
+      shadow: [76, 4, 18],
+      petalBg: [130, 8, 26],
+      core: [198, 20, 48],
+      mid: [240, 56, 88],
+      outer: [255, 186, 198],
+      aura: [210, 18, 44],
+      wrapHi: [214, 210, 204],
+      wrapLo: [84, 78, 76],
+      heart: "#ff5666"
+    },
+    white: {
+      shadow: [112, 108, 128],
+      petalBg: [154, 152, 170],
+      core: [206, 206, 224],
+      mid: [236, 236, 246],
+      outer: [255, 255, 255],
+      aura: [218, 218, 242],
+      wrapHi: [232, 228, 222],
+      wrapLo: [94, 92, 96],
+      heart: "#f0f0fa"
+    }
+  };
+  const RIBBON_CREAM = [250, 243, 226];
+  const RIBBON_SHADE = [132, 122, 128];
+  const STEM_DARK = [22, 62, 46];
+  const STEM_LIGHT = [84, 174, 126];
+  const BABY_LIGHT = [255, 248, 252];
+  const BABY_DIM = [196, 184, 194];
+
+  const CHARS = "acegmnorsuvxz:+*";
+  const CELL = 16;
+  const ROWS = 48;
+  const BUCKETS = 96;
+  const MAX_PTS = 18500;
+
+  let activeTheme = THEMES[CONFIG.accentTheme] ? CONFIG.accentTheme : "pink";
+
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const openEl = document.getElementById("opening-text");
+  const closeEl = document.getElementById("closing-text");
+
+  let W = 0, H = 0, DPR = 1, FOCAL = 700;
+  let atlas = document.createElement("canvas");
+  let aCtx = atlas.getContext("2d");
+
+  const pX = new Float32Array(MAX_PTS);
+  const pY = new Float32Array(MAX_PTS);
+  const pZ = new Float32Array(MAX_PTS);
+  const pBx = new Float32Array(MAX_PTS);
+  const pBy = new Float32Array(MAX_PTS);
+  const pBz = new Float32Array(MAX_PTS);
+  const pType = new Uint8Array(MAX_PTS);
+  const pBirth = new Float32Array(MAX_PTS);
+  const pDur = new Float32Array(MAX_PTS);
+  const pShade = new Float32Array(MAX_PTS);
+  const pAlpha = new Float32Array(MAX_PTS);
+  const pScale = new Float32Array(MAX_PTS);
+  const pChar = new Uint8Array(MAX_PTS);
+  const pSeed = new Float32Array(MAX_PTS);
+  let ptCount = 0;
+
+  const sX = new Float32Array(MAX_PTS);
+  const sY = new Float32Array(MAX_PTS);
+  const sSize = new Float32Array(MAX_PTS);
+  const sRow = new Uint8Array(MAX_PTS);
+  const sCol = new Uint8Array(MAX_PTS);
+  const sAlpha = new Float32Array(MAX_PTS);
+  const nextIdx = new Int32Array(MAX_PTS);
+  const bucketHead = new Int32Array(BUCKETS);
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function lerpRgb(c1, c2, t) {
+    return [
+      Math.round(lerp(c1[0], c2[0], t)),
+      Math.round(lerp(c1[1], c2[1], t)),
+      Math.round(lerp(c1[2], c2[2], t))
+    ];
+  }
+  function rgbStr(c) { return `rgb(${c[0]},${c[1]},${c[2]})`; }
+
+  function randHash(n) {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  }
+
+  function addPt(x, y, z, bx, by, bz, type, birth, dur, shade, alpha, scale, charIdx) {
+    if (ptCount >= MAX_PTS) return;
+    const i = ptCount++;
+    pX[i] = x; pY[i] = y; pZ[i] = z;
+    pBx[i] = bx; pBy[i] = by; pBz[i] = bz;
+    pType[i] = type;
+    pBirth[i] = birth;
+    pDur[i] = dur;
+    pShade[i] = clamp(shade, 0, 1);
+    pAlpha[i] = clamp(alpha, 0, 1);
+    pScale[i] = scale;
+    pChar[i] = charIdx & 15;
+    pSeed[i] = randHash(i * 1.37 + 0.5) * Math.PI * 2;
+  }
+
+  function buildAtlas(themeKey) {
+    const th = THEMES[themeKey];
+    atlas.width = CHARS.length * CELL;
+    atlas.height = ROWS * CELL;
+    aCtx.clearRect(0, 0, atlas.width, atlas.height);
+    aCtx.textAlign = "center";
+    aCtx.textBaseline = "middle";
+    aCtx.font = 'bold 12px "Courier New", Consolas, monospace';
+
+    const rowColors = [];
+    for (let r = 0; r < 16; r++) {
+      const t = r / 15;
+      let c;
+      if (t < 0.24) c = lerpRgb(th.shadow, th.petalBg, t / 0.24);
+      else if (t < 0.54) c = lerpRgb(th.petalBg, th.core, (t - 0.24) / 0.30);
+      else if (t < 0.80) c = lerpRgb(th.core, th.mid, (t - 0.54) / 0.26);
+      else c = lerpRgb(th.mid, th.outer, (t - 0.80) / 0.20);
+      rowColors.push(c);
+    }
+    for (let r = 0; r < 10; r++) rowColors.push(lerpRgb(th.wrapLo, th.wrapHi, r / 9));
+    for (let r = 0; r < 8; r++) rowColors.push(lerpRgb(STEM_DARK, STEM_LIGHT, r / 7));
+    for (let r = 0; r < 8; r++) rowColors.push(lerpRgb(RIBBON_SHADE, RIBBON_CREAM, r / 7));
+    for (let r = 0; r < 6; r++) {
+      rowColors.push(r === 5 ? [255, 255, 255] : lerpRgb(BABY_DIM, BABY_LIGHT, r / 4));
+    }
+
+    for (let r = 0; r < ROWS; r++) {
+      aCtx.fillStyle = rgbStr(rowColors[r]);
+      const cy = r * CELL + CELL * 0.53;
+      for (let c = 0; c < CHARS.length; c++) {
+        aCtx.fillText(CHARS[c], c * CELL + CELL * 0.5, cy);
+      }
+    }
+  }
+
+  function rotXYZ(x, y, z, rx, ry, rz) {
+    let y1 = y * Math.cos(rx) - z * Math.sin(rx);
+    let z1 = y * Math.sin(rx) + z * Math.cos(rx);
+    let x1 = x;
+    let x2 = x1 * Math.cos(ry) + z1 * Math.sin(ry);
+    let z2 = -x1 * Math.sin(ry) + z1 * Math.cos(ry);
+    let y2 = y1;
+    if (rz !== 0) {
+      const x3 = x2 * Math.cos(rz) - y2 * Math.sin(rz);
+      const y3 = x2 * Math.sin(rz) + y2 * Math.cos(rz);
+      return [x3, y3, z2];
+    }
+    return [x2, y2, z2];
+  }
+
+  function generateRose(cfg) {
+    const {
+      cx, cy, cz, scale, rx, ry, rz = 0,
+      petalCount, density, birth, dur, isHero = false
+    } = cfg;
+    const GA = 2.399963229728653;
+
+    for (let i = 0; i < petalCount; i++) {
+      const t = petalCount > 1 ? i / (petalCount - 1) : 0;
+      const angle = i * GA;
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+
+      const baseR = (0.025 + 0.145 * Math.pow(t, 0.96)) * scale;
+      const baseY = (0.12 - 0.19 * Math.pow(t, 0.85)) * scale;
+      const pW = (0.13 + 0.45 * Math.pow(t, 0.72)) * scale;
+      const pH = (0.23 + 0.50 * Math.pow(t, 0.66)) * scale;
+      const tilt = 0.08 + 1.18 * Math.pow(t, 1.04);
+
+      const cosT = Math.cos(tilt);
+      const sinT = Math.sin(tilt);
+
+      const nu = Math.max(4, Math.round((4.5 + 5.8 * t) * density));
+      const nv = Math.max(4, Math.round((4.0 + 4.4 * t) * density));
+
+      for (let iv = 0; iv <= nv; iv++) {
+        const v = iv / nv;
+        const widthProfile = 0.28 + 0.82 * Math.sin(Math.min(1, v * 1.12) * Math.PI * 0.72);
+        const vCupFactor = 0.42 + 0.58 * Math.sin(v * Math.PI * 0.82);
+
+        for (let iu = 0; iu <= nu; iu++) {
+          const u = (iu / nu) * 2 - 1;
+          const absU = Math.abs(u);
+
+          const jitter = (randHash(ptCount * 1.9 + i * 7.3 + iu + iv) - 0.5) * 0.012 * scale;
+          const tipDip = 1.0 - 0.11 * absU * v * v;
+          const ruffle = Math.sin(u * 4.2 + i * 1.9) * 0.032 * scale * v * v * (0.3 + 0.7 * t);
+
+          const lx = u * pW * widthProfile + jitter;
+          const cupZ = -0.34 * pW * (u * u) * vCupFactor;
+          const archIn = -0.14 * pH * Math.sin(v * Math.PI * 0.85) * (1 - t * 0.32);
+          const lipV = Math.max(0, (v - 0.42) / 0.58);
+          const lipCurl = 0.44 * pH * (0.24 + 0.76 * t) * Math.pow(lipV, 2.25);
+          const pointCurl = 0.22 * pH * Math.pow(v, 2.3) * Math.exp(-u * u * 3.5) * (0.25 + 0.75 * t);
+
+          const lz = cupZ + archIn + lipCurl + pointCurl + ruffle;
+          const ly = v * pH * tipDip - 0.13 * lipCurl;
+
+          const ty = ly * cosT - lz * sinT;
+          const tz = ly * sinT + lz * cosT + baseR;
+          const totalY = ty + baseY;
+
+          const px = lx * cosA + tz * sinA;
+          const pz = -lx * sinA + tz * cosA;
+          const py = totalY;
+
+          const r = rotXYZ(px, py, pz, rx, ry, rz);
+          const wx = cx + r[0];
+          const wy = cy + r[1];
+          const wz = cz + r[2];
+
+          let shade = 0.06 + 0.56 * Math.pow(v, 1.06) + 0.14 * (1 - absU * 0.8) * v;
+          if (v > 0.72) {
+            const rim = Math.pow((v - 0.72) / 0.28, 1.38);
+            shade += 0.42 * rim;
+          }
+          if (t < 0.24) {
+            shade = Math.max(shade, 0.34 + 0.34 * (1 - t / 0.24) * (0.5 + 0.5 * v));
+          } else if (t > 0.52 && v < 0.34) {
+            shade *= 0.55 + 0.45 * (v / 0.34);
+          }
+
+          shade += (r[1] / (scale + 0.4)) * 0.06 + (r[2] / (scale + 0.4)) * 0.08;
+          shade = clamp(shade, 0.02, 0.99);
+
+          const isEdge = v > 0.88;
+          const charIdx = isEdge
+            ? (13 + ((i + iu) % 3))
+            : Math.floor(randHash(i * 31 + iu * 11 + iv * 5) * 13);
+          const alpha = isHero ? (0.86 + 0.14 * v) : (0.78 + 0.22 * v);
+          const pS = (isEdge ? 1.12 : 0.98) * (isHero ? 1.06 : 1.0);
+
+          const petalBirth = birth + (isHero ? 0 : t * 0.34);
+          addPt(wx, wy, wz, cx, cy - 0.14 * scale, cz - 0.06 * scale, 0, petalBirth, dur, shade, alpha, pS, charIdx);
+        }
+      }
+    }
+  }
+
+  function generateWrapper() {
+    const rows = 38;
+    const cols = 48;
+    const waistY = -0.82;
+
+    for (let ir = 0; ir <= rows; ir++) {
+      const v = ir / rows;
+      const isBottomRim = ir === 0;
+      const isTopRim = ir === rows;
+
+      for (let ic = 0; ic < cols; ic++) {
+        const theta = (ic / cols) * Math.PI * 2;
+        const frontness = Math.sin(theta);
+        const pleat = Math.sin(theta * 15);
+        const crinkle = Math.cos(theta * 7 + 1.1);
+
+        let y, rBase, zFlat;
+        if (v < 0.5) {
+          const s = (0.5 - v) / 0.5;
+          y = lerp(waistY, -2.18, s) + 0.03 * pleat * s;
+          rBase = 0.24 + 0.68 * Math.pow(s, 0.88);
+          rBase += (pleat * 0.055 + crinkle * 0.025) * (0.25 + 0.75 * s);
+          zFlat = 0.76;
+        } else {
+          const s = (v - 0.5) / 0.5;
+          const yTop = 0.66 - 0.74 * frontness + 0.06 * pleat;
+          y = lerp(waistY, yTop, Math.pow(s, 0.94));
+          rBase = 0.24 + 1.38 * Math.pow(s, 0.80);
+          rBase += (pleat * 0.075 + crinkle * 0.03) * (0.2 + 0.8 * s);
+          zFlat = 0.74;
+        }
+
+        const x = rBase * Math.cos(theta);
+        const z = rBase * Math.sin(theta) * zFlat;
+
+        let shade = 0.30 + 0.42 * (pleat * 0.5 + 0.5) + 0.16 * Math.max(0, frontness);
+        let alpha = 0.26 + 0.30 * (pleat * 0.5 + 0.5);
+        let pS = 0.86;
+        if (isBottomRim || isTopRim) {
+          shade = 0.92;
+          alpha = 0.78;
+          pS = 1.08;
+        }
+        if (v > 0.52 && frontness > 0.65) alpha *= 0.62;
+
+        const charIdx = (isBottomRim || isTopRim || pleat > 0.68)
+          ? (13 + (ic % 3))
+          : Math.floor(randHash(ir * 53 + ic * 19) * 14);
+
+        const spawnY = y - 0.55;
+        addPt(
+          x, y, z,
+          x * 0.25, spawnY, z * 0.25,
+          1,
+          1.35 + (1 - Math.abs(v - 0.5) * 1.4) * 0.45,
+          1.15,
+          shade,
+          alpha,
+          pS,
+          charIdx
+        );
+      }
+    }
+  }
+function generateFoliage() {
+    const stemCount = 15;
+    for (let s = 0; s < stemCount; s++) {
+      const f = (s / (stemCount - 1)) * 2 - 1;
+      const topX = f * 0.95 + (randHash(s * 9.1) - 0.5) * 0.22;
+      const topY = 0.42 + (1 - Math.abs(f)) * 0.35;
+      const topZ = -0.18 + (randHash(s * 4.7) - 0.5) * 0.45;
+      const botX = f * 0.56;
+      const botY = -2.06 + randHash(s * 13.3) * 0.14;
+      const botZ = (randHash(s * 3.1) - 0.5) * 0.30;
+
+      const steps = 28;
+      for (let k = 0; k <= steps; k++) {
+        const u = k / steps;
+        let x, y, z;
+        if (u < 0.5) {
+          const m = u / 0.5;
+          x = lerp(botX, f * 0.10, m);
+          y = lerp(botY, -0.82, m);
+          z = lerp(botZ, (randHash(s * 2.2) - 0.5) * 0.12, m);
+        } else {
+          const m = (u - 0.5) / 0.5;
+          x = lerp(f * 0.10, topX, m);
+          y = lerp(-0.82, topY, m);
+          z = lerp((randHash(s * 2.2) - 0.5) * 0.12, topZ, m);
+        }
+        const shade = 0.28 + 0.48 * Math.sin(u * Math.PI);
+        addPt(x, y, z, 0, -1.6, 0, 2, 0.82 + u * 0.55, 0.95, shade, 0.82, 0.95, 13 + (k % 2));
+      }
+    }
+
+    const leafSpots = [
+      [-1.18, 0.26, 0.14, 0.72, -1.15], [-1.32, 0.68, -0.04, 0.52, -1.35],
+      [-1.08, 1.08, -0.18, 0.38, -1.10], [-0.74, 1.38, -0.32, 0.24, -0.78],
+      [-0.36, 1.56, -0.24, 0.15, -0.34], [0.06, 1.60, -0.30, 0.12, 0.08],
+      [0.44, 1.54, -0.22, 0.18, 0.42], [0.80, 1.36, -0.30, 0.26, 0.76],
+      [1.12, 1.04, -0.16, 0.40, 1.08], [1.34, 0.64, -0.04, 0.54, 1.36],
+      [1.18, 0.22, 0.16, 0.74, 1.12], [-0.88, -0.04, 0.42, 0.96, -0.76],
+      [0.88, -0.04, 0.42, 0.96, 0.76], [-0.46, -0.06, 0.50, 1.06, -0.45],
+      [0.46, -0.06, 0.50, 1.06, 0.45], [-0.62, 0.86, 0.38, 0.45, -0.65],
+      [0.62, 0.86, 0.38, 0.45, 0.65], [-0.24, 1.04, 0.40, 0.38, -0.25],
+      [0.24, 1.04, 0.40, 0.38, 0.25], [-1.02, 0.42, 0.42, 0.66, -0.95],
+      [1.02, 0.42, 0.42, 0.66, 0.95], [-0.08, -0.06, 0.48, 1.18, -0.15],
+      [0.10, -0.06, 0.48, 1.18, 0.15]
+    ];
+
+    leafSpots.forEach((ls, idx) => {
+      const [lx, ly, lz, pitch, yaw] = ls;
+      const len = 0.46 + randHash(idx * 3.7) * 0.16;
+      const wid = 0.20 + randHash(idx * 5.9) * 0.05;
+      for (let iv = 0; iv <= 7; iv++) {
+        const v = iv / 7;
+        const prof = Math.sin(v * Math.PI);
+        for (let iu = -2; iu <= 2; iu++) {
+          const u = iu / 2;
+          const x = u * wid * prof;
+          const y = v * len;
+          const z = -0.08 * Math.pow(v, 1.6) - 0.04 * u * u;
+          const r = rotXYZ(x, y, z, pitch, yaw, 0);
+          const shade = 0.18 + 0.62 * v + (iu === 0 ? 0.12 : 0);
+          addPt(
+            lx + r[0], ly + r[1], lz + r[2],
+            lx * 0.3, -0.7, lz * 0.3,
+            3,
+            1.15 + randHash(idx * 2.1) * 1.4,
+            1.05,
+            shade,
+            0.88,
+            0.94,
+            Math.floor(randHash(idx * 17 + iv * 5 + iu) * 13)
+          );
+        }
+      }
+    });
+
+    const sprigCount = 28;
+    for (let i = 0; i < sprigCount; i++) {
+      const ang = (i / sprigCount) * Math.PI * 2 + randHash(i * 4.1) * 0.2;
+      const rad = 0.72 + randHash(i * 7.7) * 0.82;
+      const sx = Math.cos(ang) * rad;
+      const sy = 0.62 + Math.sin(ang * 0.5 + 0.6) * 0.65 + (randHash(i * 9.3) - 0.45) * 0.55;
+      const sz = -0.18 + (randHash(i * 11.7) - 0.35) * 0.72;
+      const clusterSize = 8 + Math.floor(randHash(i * 5.2) * 5);
+
+      for (let k = 0; k < clusterSize; k++) {
+        const dx = (randHash(i * 19 + k * 3.1) - 0.5) * 0.26;
+        const dy = (randHash(i * 23 + k * 5.3) - 0.5) * 0.24;
+        const dz = (randHash(i * 29 + k * 7.1) - 0.5) * 0.20;
+        const bright = k % 3 === 0 ? 0.96 : 0.65 + randHash(i * 3 + k) * 0.28;
+        addPt(
+          sx + dx, sy + dy, sz + dz,
+          sx * 0.25, -0.75, sz * 0.25,
+          4,
+          1.85 + randHash(i * 1.9 + k) * 2.2,
+          0.95,
+          bright,
+          0.92,
+          0.86 + (k % 3 === 0 ? 0.25 : 0),
+          14 + (k % 2)
+        );
+      }
+    }
+  }
+
+  function generateRibbon() {
+    const wy = -0.82;
+    const birth = 1.65;
+
+    for (let ir = 0; ir < 5; ir++) {
+      const y = wy + (ir / 4 - 0.5) * 0.13;
+      for (let ic = 0; ic < 42; ic++) {
+        const a = (ic / 42) * Math.PI * 2;
+        const x = 0.275 * Math.cos(a);
+        const z = 0.215 * Math.sin(a);
+        const shade = 0.42 + 0.52 * Math.max(0, Math.sin(a));
+        addPt(x, y, z, 0, wy, 0.1, 5, birth, 0.95, shade, 0.92, 0.96, 13 + (ic % 3));
+      }
+    }
+
+    for (let iy = 0; iy < 8; iy++) {
+      const v = iy / 7 * 2 - 1;
+      for (let ix = 0; ix < 10; ix++) {
+        const u = ix / 9 * 2 - 1;
+        const bulge = Math.sqrt(Math.max(0, 1 - u * u * 0.5 - v * v * 0.5));
+        const x = u * 0.11;
+        const y = wy + v * 0.095;
+        const z = 0.23 + bulge * 0.09;
+        const shade = 0.48 + 0.52 * bulge;
+        addPt(x, y, z, 0, wy, 0.2, 5, birth + 0.15, 0.85, shade, 0.96, 1.0, 14 + ((ix + iy) % 2));
+      }
+    }
+
+    [-1, 1].forEach((side) => {
+      const segs = 34;
+      const widthSegs = 6;
+      for (let i = 0; i <= segs; i++) {
+        const u = i / segs;
+        const ang = u * Math.PI * 2;
+        const rx = 0.06 + 0.56 * Math.pow(Math.sin(u * Math.PI), 0.78);
+        const ry = 0.24 * Math.sin(ang) * (0.45 + 0.55 * Math.sin(u * Math.PI));
+        const rz = 0.24 + 0.12 * Math.sin(u * Math.PI) - 0.07 * Math.cos(ang);
+
+        for (let w = 0; w < widthSegs; w++) {
+          const vw = w / (widthSegs - 1) - 0.5;
+          const bandW = 0.06 + 0.13 * Math.sin(u * Math.PI);
+          const x = side * rx;
+          const y = wy + ry + vw * bandW * 0.72;
+          const z = rz + vw * bandW * 0.65;
+          const satin = 0.35 + 0.55 * Math.max(0, Math.sin(u * Math.PI)) * (0.65 + 0.35 * (vw + 0.5));
+          const isBorder = w === 0 || w === widthSegs - 1;
+          addPt(
+            x, y, z,
+            side * 0.05, wy, 0.24,
+            5,
+            birth + 0.18 + u * 0.25,
+            0.9,
+            isBorder ? Math.min(1, satin + 0.22) : satin,
+            0.92,
+            isBorder ? 1.04 : 0.94,
+            isBorder ? 15 : (13 + (w % 3))
+          );
+        }
+      }
+    });
+
+    [-1, 1].forEach((side) => {
+      const steps = 32;
+      const wSteps = 6;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const cx = side * (0.08 + 0.24 * Math.pow(u, 0.85) + 0.06 * Math.sin(u * Math.PI * 1.4));
+        const cy = wy - 0.08 - 0.82 * u;
+        const cz = 0.25 + 0.08 * Math.sin(u * Math.PI) + 0.04 * u;
+        const bandW = lerp(0.09, 0.15, u);
+
+        for (let w = 0; w < wSteps; w++) {
+          const vw = w / (wSteps - 1) - 0.5;
+          if (u > 0.90 && Math.abs(vw) < (u - 0.90) * 3.6) continue;
+          const x = cx + vw * bandW;
+          const y = cy;
+          const z = cz - Math.abs(vw) * 0.03;
+          const shade = 0.42 + 0.48 * Math.cos(u * Math.PI * 0.9 - 0.4) + (Math.abs(vw) > 0.4 ? 0.16 : 0);
+          addPt(
+            x, y, z,
+            side * 0.05, wy, 0.24,
+            5,
+            birth + 0.30 + u * 0.3,
+            0.9,
+            shade,
+            0.92,
+            0.96,
+            13 + ((i + w) % 3)
+          );
+        }
+      }
+    });
+  }
+
+  function buildBouquet() {
+    ptCount = 0;
+
+    const roses = [
+      { cx: 0.00, cy: 0.56, cz: 0.90, scale: 1.06, rx: 1.02, ry: 0.00, petalCount: 34, density: 1.15, birth: -0.45, dur: 2.15, isHero: true },
+      { cx: -0.54, cy: 1.06, cz: 0.34, scale: 0.72, rx: 0.88, ry: -0.34, petalCount: 24, density: 0.92, birth: 3.3, dur: 1.45 },
+      { cx: 0.56, cy: 1.04, cz: 0.32, scale: 0.72, rx: 0.88, ry: 0.34, petalCount: 24, density: 0.92, birth: 4.1, dur: 1.45 },
+      { cx: 0.02, cy: 1.28, cz: -0.10, scale: 0.76, rx: 0.72, ry: 0.02, petalCount: 24, density: 0.92, birth: 5.0, dur: 1.50 },
+      { cx: -0.98, cy: 0.62, cz: 0.32, scale: 0.70, rx: 0.98, ry: -0.62, petalCount: 22, density: 0.88, birth: 5.9, dur: 1.45 },
+      { cx: 0.98, cy: 0.60, cz: 0.32, scale: 0.70, rx: 0.98, ry: 0.62, petalCount: 22, density: 0.88, birth: 6.7, dur: 1.45 },
+      { cx: -0.78, cy: 0.16, cz: 0.56, scale: 0.58, rx: 1.12, ry: -0.46, petalCount: 20, density: 0.84, birth: 7.5, dur: 1.35 },
+      { cx: 0.78, cy: 0.16, cz: 0.56, scale: 0.58, rx: 1.12, ry: 0.46, petalCount: 20, density: 0.84, birth: 8.2, dur: 1.35 },
+      { cx: -0.62, cy: 1.22, cz: -0.34, scale: 0.56, rx: 0.78, ry: -0.48, petalCount: 18, density: 0.82, birth: 8.9, dur: 1.30 },
+      { cx: -0.28, cy: 1.48, cz: 0.12, scale: 0.34, rx: 0.60, ry: -0.18, petalCount: 12, density: 0.78, birth: 3.7, dur: 1.10 },
+      { cx: 0.36, cy: 1.46, cz: 0.08, scale: 0.32, rx: 0.58, ry: 0.22, petalCount: 12, density: 0.78, birth: 6.3, dur: 1.10 },
+      { cx: -1.18, cy: 0.96, cz: 0.12, scale: 0.30, rx: 0.86, ry: -0.78, petalCount: 11, density: 0.74, birth: 7.1, dur: 1.10 },
+      { cx: 1.18, cy: 0.94, cz: 0.12, scale: 0.30, rx: 0.86, ry: 0.78, petalCount: 11, density: 0.74, birth: 9.2, dur: 1.10 }
+    ];
+
+    roses.forEach(generateRose);
+    generateWrapper();
+    generateFoliage();
+    generateRibbon();
+  }
+
+  const petals = [];
+  const motes = [];
+
+  function initAmbient() {
+    petals.length = 0;
+    for (let i = 0; i < 20; i++) {
+      petals.push({
+        x: Math.random(),
+        y: Math.random(),
+        vy: 0.015 + Math.random() * 0.025,
+        vx: (Math.random() - 0.5) * 0.012,
+        size: 8 + Math.random() * 14,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.7,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.22 + Math.random() * 0.45,
+        depth: 0.6 + Math.random() * 0.6
+      });
+    }
+    motes.length = 0;
+    for (let i = 0; i < 48; i++) {
+      motes.push({
+        x: Math.random(),
+        y: Math.random(),
+        vy: 0.004 + Math.random() * 0.012,
+        size: 1 + Math.random() * 2,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.12 + Math.random() * 0.35
+      });
+    }
+  }
+    function spawnPetalBurst(px, py) {
+    for (let i = 0; i < 8; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 0.08 + Math.random() * 0.16;
+      petals.push({
+        x: px / W,
+        y: py / H,
+        vy: -Math.sin(ang) * spd * 0.55 - 0.04,
+        vx: Math.cos(ang) * spd * 0.65,
+        size: 8 + Math.random() * 11,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 2.2,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.85,
+        depth: 1.0,
+        life: 1.0
+      });
+    }
+  }
+
+  function drawPetalShape(x, y, sz, rot, flip, th, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(1, Math.cos(flip) * 0.65 + 0.35);
+    ctx.globalAlpha = alpha;
+
+    const grad = ctx.createRadialGradient(-sz * 0.15, -sz * 0.2, sz * 0.1, 0, 0, sz);
+    grad.addColorStop(0, `rgb(${th.outer[0]},${th.outer[1]},${th.outer[2]})`);
+    grad.addColorStop(0.45, `rgb(${th.core[0]},${th.core[1]},${th.core[2]})`);
+    grad.addColorStop(1, `rgba(${th.shadow[0]},${th.shadow[1]},${th.shadow[2]},0)`);
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, -sz * 0.85);
+    ctx.bezierCurveTo(sz * 0.78, -sz * 0.52, sz * 0.72, sz * 0.62, 0, sz * 0.82);
+    ctx.bezierCurveTo(-sz * 0.72, sz * 0.62, -sz * 0.78, -sz * 0.52, 0, -sz * 0.85);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  let dragging = false;
+  let lastPtrX = 0, lastPtrY = 0;
+  let dragYaw = 0, dragPitch = 0;
+  let targetYaw = 0, targetPitch = 0;
+  let tapMoved = false;
+
+  canvas.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    tapMoved = false;
+    lastPtrX = e.clientX;
+    lastPtrY = e.clientY;
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastPtrX;
+    const dy = e.clientY - lastPtrY;
+    if (Math.abs(dx) + Math.abs(dy) > 4) tapMoved = true;
+    lastPtrX = e.clientX;
+    lastPtrY = e.clientY;
+    targetYaw = clamp(targetYaw + dx * 0.0055, -0.45, 0.45);
+    targetPitch = clamp(targetPitch + dy * 0.004, -0.22, 0.28);
+  });
+
+  window.addEventListener("pointerup", (e) => {
+    if (dragging && !tapMoved) spawnPetalBurst(e.clientX, e.clientY);
+    dragging = false;
+  });
+  window.addEventListener("pointercancel", () => { dragging = false; });
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    FOCAL = Math.min(W * 1.88, H * 1.24);
+  }
+
+  window.addEventListener("resize", resize);
+
+  let startTime = performance.now();
+  let lastFrame = startTime;
+  let lastOpenLen = -1;
+  let lastCloseLen = -1;
+
+  function updateTypewriter(t) {
+    const openT = Math.max(0, t - 1.95);
+    const openChars = Math.min(CONFIG.openingText.length, Math.floor(openT * 14));
+    const openTyping = t >= 1.95 && openChars < CONFIG.openingText.length;
+
+    if (openChars !== lastOpenLen || openTyping) {
+      lastOpenLen = openChars;
+      const str = CONFIG.openingText.slice(0, openChars);
+      openEl.innerHTML = openTyping ? `${str}<span class="cursor"></span>` : str;
+    }
+
+    const closeT = Math.max(0, t - 10.7);
+    const closeChars = Math.min(CONFIG.closingText.length, Math.floor(closeT * 11));
+    const closeDone = closeChars >= CONFIG.closingText.length && t > 10.7;
+    const closeTyping = t >= 10.7 && closeChars < CONFIG.closingText.length;
+    const heartCol = THEMES[activeTheme].heart;
+
+    if (closeChars !== lastCloseLen || closeTyping || closeDone) {
+      lastCloseLen = closeChars;
+      const str = CONFIG.closingText.slice(0, closeChars);
+      if (closeTyping) {
+        closeEl.innerHTML = `${str}<span class="cursor"></span>`;
+      } else if (closeDone) {
+        closeEl.innerHTML = `${str}<span class="heart" style="color:${heartCol}">&#9829;</span>`;
+      } else {
+        closeEl.innerHTML = "";
+      }
+    }
+  }
+
+  function projectPoint(x, y, z, camZ, targetY, cosY, sinY, cosP, sinP) {
+    const py = y - 0.12;
+    const x1 = x * cosY + z * sinY;
+    const z1 = -x * sinY + z * cosY;
+    const y2 = py * cosP - z1 * sinP;
+    const z2 = py * sinP + z1 * cosP;
+    const cz = camZ - z2;
+    if (cz <= 0.35) return null;
+    const sc = FOCAL / cz;
+    return [W * 0.5 + x1 * sc, H * 0.5 - (y2 + 0.12 - targetY) * sc, sc, cz];
+  }
+
+  // Hanging "for you vanii😝" gift tag (auto-sized borders & hole spacing)
+  function drawGiftTag(t, camZ, targetY, cosY, sinY, cosP, sinP, th) {
+    const tagProg = clamp((t - 1.95) / 0.85, 0, 1);
+    if (tagProg <= 0) return;
+    const ease = 1 - Math.pow(1 - tagProg, 3);
+
+    const anchor3D = projectPoint(0.14, -0.86, 0.25, camZ, targetY, cosY, sinY, cosP, sinP);
+    if (!anchor3D) return;
+
+    const swing = Math.sin(t * 1.45) * 0.055;
+    const distTagX = 0.26 + Math.sin(swing) * 0.07;
+    const distTagY = -1.26 + (1 - ease) * 0.22;
+    const tagPt = projectPoint(distTagX, distTagY, 0.30, camZ, targetY, cosY, sinY, cosP, sinP);
+    if (!tagPt) return;
+
+    const [ax, ay] = anchor3D;
+    const [tx, ty, sc] = tagPt;
+    const angle = 0.42 + swing * 0.6;
+
+    ctx.save();
+    ctx.globalAlpha = ease;
+
+    const fontSize = clamp(sc * 0.14, 13, 18);
+    const fontStr = `700 ${fontSize}px "Dancing Script", "Playfair Display", Georgia, serif`;
+    ctx.font = fontStr;
+    const textW = ctx.measureText(CONFIG.recipientName).width;
+
+    const tagH = clamp(fontSize * 1.95, 29, 36);
+    const holeR = Math.max(2.6, tagH * 0.11);
+    const holeX = holeR + 7;
+    const textStartX = holeX + holeR + 7;
+    const padRight = 13;
+    const tagW = textStartX + textW + padRight;
+
+    const ex = tx + Math.cos(angle) * (holeX - holeR);
+    const ey = ty + Math.sin(angle) * (holeX - holeR);
+    ctx.strokeStyle = "rgba(235, 232, 238, 0.65)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.translate(tx, ty);
+    ctx.rotate(angle);
+
+    ctx.fillStyle = "rgba(14, 12, 16, 0.88)";
+    ctx.strokeStyle = "rgba(242, 238, 244, 0.72)";
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([3, 2.5]);
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(0, -tagH * 0.5, tagW, tagH, 6);
+    } else {
+      ctx.rect(0, -tagH * 0.5, tagW, tagH);
+    }
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = "rgba(255, 250, 255, 0.9)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(holeX, 0, holeR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = `rgb(${th.outer[0]},${th.outer[1]},${th.outer[2]})`;
+    ctx.font = fontStr;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(CONFIG.recipientName, textStartX, 0.5);
+
+    ctx.restore();
+  }
+
+  function render(now) {
+    const dt = Math.min(0.05, (now - lastFrame) * 0.001);
+    lastFrame = now;
+    const t = (now - startTime) * 0.001;
+    const th = THEMES[activeTheme];
+
+    updateTypewriter(t);
+
+    const zoomP = clamp(t / 2.75, 0, 1);
+    const zoomEase = 1 - Math.pow(1 - zoomP, 3);
+    const camZ = lerp(2.58, 6.75, zoomEase);
+    const targetY = lerp(0.56, -0.14, zoomEase);
+
+    if (!dragging) {
+      targetYaw *= Math.pow(0.28, dt);
+      targetPitch *= Math.pow(0.28, dt);
+    }
+    dragYaw += (targetYaw - dragYaw) * Math.min(1, dt * 8);
+    dragPitch += (targetPitch - dragPitch) * Math.min(1, dt * 8);
+
+    const swayYaw = Math.sin(t * 0.48) * 0.11 + dragYaw;
+    const swayPitch = Math.sin(t * 0.34) * 0.04 + dragPitch;
+    const cosY = Math.cos(swayYaw), sinY = Math.sin(swayYaw);
+    const cosP = Math.cos(swayPitch), sinP = Math.sin(swayPitch);
+
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, W, H);
+
+    const auraR = Math.min(W, H) * lerp(0.68, 0.56, zoomEase);
+    const auraY = H * lerp(0.50, 0.43, zoomEase);
+    const aura = ctx.createRadialGradient(W * 0.5, auraY, 0, W * 0.5, auraY, auraR);
+    aura.addColorStop(0, `rgba(${th.aura[0]},${th.aura[1]},${th.aura[2]},0.24)`);
+    aura.addColorStop(0.5, `rgba(${th.shadow[0]},${th.shadow[1]},${th.shadow[2]},0.12)`);
+    aura.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      m.y -= m.vy * dt;
+      if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); }
+      const flick = 0.55 + 0.45 * Math.sin(t * 2.2 + m.phase);
+      ctx.globalAlpha = m.alpha * flick;
+      ctx.fillStyle = `rgb(${th.outer[0]},${th.outer[1]},${th.outer[2]})`;
+      ctx.fillRect(m.x * W, m.y * H, m.size, m.size);
+    }
+
+    bucketHead.fill(-1);
+    const zNear = Math.max(0.6, camZ - 2.3);
+    const zFar = camZ + 2.5;
+    const invZSpan = (BUCKETS - 1) / (zFar - zNear);
+    const waveT = t * 2.3;
+
+    for (let i = 0; i < ptCount; i++) {
+      const age = t - pBirth[i];
+      if (age <= 0) continue;
+
+      const prog = age >= pDur[i] ? 1 : age / pDur[i];
+      const ease = prog === 1 ? 1 : 1 - Math.pow(1 - prog, 3);
+      const type = pType[i];
+
+      let wx = pX[i], wy = pY[i], wz = pZ[i];
+      let shimmerBoost = 0;
+
+      if (prog < 1) {
+        if (type === 0) {
+          const spread = 0.16 + 0.84 * ease;
+          wx = pBx[i] + (wx - pBx[i]) * spread;
+          wy = pBy[i] + (wy - pBy[i]) * ease;
+          wz = pBz[i] + (wz - pBz[i]) * spread;
+          shimmerBoost = (1 - ease) * 0.28;
+        } else {
+          wx = lerp(pBx[i], wx, ease);
+          wy = lerp(pBy[i], wy, ease);
+          wz = lerp(pBz[i], wz, ease);
+        }
+      }
+
+      const breathe = 1 + Math.sin(t * 1.15 + wy * 0.8) * 0.006;
+      const rx0 = wx * breathe;
+      const ry0 = wy - 0.12;
+      const rz0 = wz * breathe;
+
+      const x1 = rx0 * cosY + rz0 * sinY;
+      const z1 = -rx0 * sinY + rz0 * cosY;
+      const y2 = ry0 * cosP - z1 * sinP;
+      const z2 = ry0 * sinP + z1 * cosP;
+      const cz = camZ - z2;
+      if (cz <= 0.35) continue;
+
+      const sc = FOCAL / cz;
+      const sx = W * 0.5 + x1 * sc;
+      const sy = H * 0.5 - (y2 + 0.12 - targetY) * sc;
+      if (sx < -16 || sx > W + 16 || sy < -16 || sy > H + 16) continue;
+
+      const bIdx = clamp(Math.floor((cz - zNear) * invZSpan), 0, BUCKETS - 1);
+      const tw = Math.sin(waveT + wx * 3.1 + wy * 2.4 + pSeed[i]);
+      let shade = pShade[i] + shimmerBoost + (tw > 0.86 ? 0.14 : 0);
+      shade = clamp(shade, 0, 1);
+
+      let row;
+      if (type === 0) row = Math.min(15, Math.floor(shade * 15.99));
+      else if (type === 1) row = 16 + Math.min(9, Math.floor(shade * 9.99));
+      else if (type === 2 || type === 3) row = 26 + Math.min(7, Math.floor(shade * 7.99));
+      else if (type === 5) row = 34 + Math.min(7, Math.floor(shade * 7.99));
+      else row = 42 + Math.min(5, Math.floor(shade * 5.99));
+
+      const col = tw > 0.90 ? (pChar[i] + 1) & 15 : pChar[i];
+      const drawSize = clamp(sc * 0.044 * pScale[i], 3.6, 11.4);
+
+      sX[i] = sx - drawSize * 0.5;
+      sY[i] = sy - drawSize * 0.5;
+      sSize[i] = drawSize;
+      sRow[i] = row;
+      sCol[i] = col;
+      sAlpha[i] = pAlpha[i] * Math.min(1, prog * 2.4);
+
+      nextIdx[i] = bucketHead[bIdx];
+      bucketHead[bIdx] = i;
+    }
+
+    for (let b = BUCKETS - 1; b >= 0; b--) {
+      let idx = bucketHead[b];
+      while (idx !== -1) {
+        const dsz = sSize[idx];
+        ctx.globalAlpha = sAlpha[idx];
+        ctx.drawImage(
+          atlas,
+          sCol[idx] * CELL, sRow[idx] * CELL, CELL, CELL,
+          sX[idx], sY[idx], dsz, dsz
+        );
+        idx = nextIdx[idx];
+      }
+    }
+
+    drawGiftTag(t, camZ, targetY, cosY, sinY, cosP, sinP, th);
+
+    for (let i = petals.length - 1; i >= 0; i--) {
+      const p = petals[i];
+      p.x += (p.vx + Math.sin(t * 0.9 + p.phase) * 0.008) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+
+      if (p.life !== undefined) {
+        p.life -= dt * 0.45;
+        if (p.life <= 0) { petals.splice(i, 1); continue; }
+        drawPetalShape(p.x * W, p.y * H, p.size, p.rot, t * 2.2 + p.phase, th, p.alpha * p.life);
+      } else {
+        if (p.y > 1.08) { p.y = -0.06; p.x = Math.random(); }
+        if (p.x < -0.06) p.x = 1.06;
+        if (p.x > 1.06) p.x = -0.06;
+        drawPetalShape(p.x * W, p.y * H, p.size, p.rot, t * 1.4 + p.phase, th, p.alpha);
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(render);
+  }
+
+  function setTheme(themeKey) {
+    if (!THEMES[themeKey]) return;
+    activeTheme = themeKey;
+    buildAtlas(themeKey);
+    document.querySelectorAll(".swatch").forEach((el) => {
+      el.classList.toggle("active", el.dataset.theme === themeKey);
+    });
+    lastCloseLen = -1;
+  }
+
+  function replay() {
+    startTime = performance.now();
+    lastFrame = startTime;
+    lastOpenLen = -1;
+    lastCloseLen = -1;
+    openEl.innerHTML = "";
+    closeEl.innerHTML = "";
+  }
+
+  document.querySelectorAll(".swatch").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setTheme(btn.dataset.theme);
+    });
+  });
+
+  document.getElementById("replay-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    replay();
+  });
+
+  // Initialize everything
+  resize();
+  buildAtlas(activeTheme);
+  setTheme(activeTheme);
+  buildBouquet();
+  initAmbient();
+
+  // Password Lock Logic
+  const lockScreen = document.getElementById("lock-screen");
+  const lockCard = document.getElementById("lock-card");
+  const lockInput = document.getElementById("lock-input");
+  const lockBtn = document.getElementById("lock-btn");
+  const lockError = document.getElementById("lock-error");
+  let started = false;
+
+  function tryUnlock() {
+    const val = lockInput.value.trim().toLowerCase();
+    if (val === SECRET_CODE.toLowerCase()) {
+      lockScreen.classList.add("unlocked");
+      if (!started) {
+        started = true;
+        resize();
+        replay();
+        requestAnimationFrame(render);
+      }
+    } else {
+      lockError.textContent = "Wrong code, try again.";
+      lockCard.classList.remove("shake");
+      void lockCard.offsetWidth;
+      lockCard.classList.add("shake");
+      lockInput.value = "";
+    }
+  }
+
+  lockBtn.addEventListener("click", tryUnlock);
+  lockInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") tryUnlock();
+  });
+})();
+</script>
+</body>
+</html>
